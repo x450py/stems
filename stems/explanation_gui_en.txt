@@ -1,0 +1,56 @@
+GRAPHICAL USER INTERFACE EXPLANATION (gui_stems.py)
+==========================================================
+
+1. OVERVIEW
+-----------
+`gui_stems.py` provides a Tkinter desktop interface (`StemsApp`) built on top
+of `separate_stems.py` to:
+- select a source audio file or folder;
+- choose the Demucs model, device (`auto`, `cuda`, `cpu`), export format
+  (`mp3`, `wav24`, `wav32`), and filename tag (`<original>_<tag>`);
+- configure time trimming (`Début`, `Fin`, `Ou durée`);
+- adjust each stem's volume (`vocals`, `drums`, `bass`, `guitar`, `piano`,
+  `other`) from 0% to 100%;
+- load or save profiles and presets in `presets_profiles.json`;
+- preview audio, export the playback file, and read status logs.
+
+2. RECOMMENDED PYTHON VERSION & WINDOWS PREREQUISITES
+-----------------------------------------------------
+- Preferably use **Python 3.11 or Python 3.12** (rather than Python 3.15). If
+  multiple Python versions are installed on your PC (check with `py -0p`),
+  run `py -3.12 gui_stems.py` (or `py -3.11 gui_stems.py`) and update
+  `lancer_stems.bat` accordingly.
+- On Python 3.11/3.12, dependencies (`numpy`, `soundfile`, `sounddevice`,
+  `torch`, `demucs`) provide prebuilt wheels, avoiding local build errors
+  (`sphn`, `cargo`, `linker 'link.exe' not found`).
+- If a native package needs to compile on Windows, install "Build Tools for
+  Visual Studio" with the **Desktop development with C++** workload.
+
+3. TRIMMING AND SEPARATION
+--------------------------
+- `Début`, `Fin`, and `Ou durée` accept seconds or `mm:ss` / `hh:mm:ss`.
+- `Lancer séparation` runs `ensure_environment()` and `run_separation()` in a
+  worker thread so the interface remains responsive.
+
+4. PERCENTAGE VOLUMES, MULTIPLE GUITARS, AND PRESETS
+----------------------------------------------------
+- Each stem has a slider (`0.0` to `100.0%`), a percentage label, and quick
+  buttons (`Repère 15 %`, `Muet 0 %`, `100 %`).
+- **Multiple guitars in a track:** Demucs does not split two guitars into two
+  separate stems. It groups them together into `guitar` (and sometimes places
+  heavily processed parts or chords into `other`). The `guitar` slider
+  therefore adjusts all guitars grouped in that stem at once; adjust `other`
+  carefully since other mix elements often reside there.
+- `Profil` and `Preset` let you load existing presets or save a new one using
+  `Nouveau nom` + `Sauvegarder dans profil`.
+
+5. AUDIO TRANSPORT AND EXPORT
+-----------------------------
+- Transport controls include:
+  * `⏪ -5s`: seeks backward by 5 seconds;
+  * `▶ Lecture`: starts or resumes playback from the current position;
+  * `⏸ Pause`: pauses playback while keeping the exact position;
+  * `⏹ Stop`: stops playback and resets to the preview start;
+  * `⏩ +5s`: seeks forward by 5 seconds.
+- `Exporter playback` renders the final mix to `<original>_<tag>.mp3` (or
+  `.wav`).

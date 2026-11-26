@@ -1,0 +1,77 @@
+Tous les fichiers du dossier :
+- lancer_stems.bat : ouvre l'interface graphique.
+- build_exe.bat : cree l'executable Windows (.exe).
+- gui_stems.py : la fenetre graphique.
+- separate_stems.py : le moteur de separation audio.
+- presets_profiles.json : les reglages sauvegardes.
+- Les fichiers .txt : les explications.
+COMMENT FONCTIONNENT TOUS LES FICHIERS ET REGLAGES DU PROJET
+================================================================
+
+Ce dossier regroupe les scripts, fichiers de configuration et notices pour
+separer les pistes audio, regler les volumes en pourcentage, pre-ecouter,
+exporter des playbacks et compiler un executable Windows (.exe).
+
+1. `separate_stems.py` — Moteur et script CLI
+---------------------------------------------
+- Verifie l'environnement Python (`numpy`, `soundfile`, `sounddevice`, `torch`,
+  `demucs`) et `ffmpeg`.
+- Permet de decouper une plage temporelle (`--start`, `--end`, `--duration`)
+  avant la separation.
+- Lance Demucs (`htdemucs_6s` par defaut : `vocals`, `drums`, `bass`,
+  `guitar`, `piano`, `other`), calcule le mixage selon les pourcentages
+  (`pct / 100.0`) avec protection contre l'ecretage (`peak > 0.99`), gere la
+  pre-ecoute, les profils/presets et l'export `<origine>_<tag>`.
+
+2. `gui_stems.py` — Interface graphique Tkinter
+---------------------------------------------
+- Ouvre la fenetre `Separateur de Stems & Playbacks` (`StemsApp`).
+- Permet de choisir un fichier ou dossier, le modele, le materiel (`auto`,
+  `cuda`, `cpu`), le format (`mp3`, `wav24`, `wav32`) et le mot ajoute au
+  nom (`<origine>_<mot>`).
+- Offre des curseurs de volume en pourcentage (0 % a 100 %) avec raccourcis
+  (`Repere 15 %`, `Muet 0 %`, `100 %`), la gestion des profils/presets, un
+  journal, l'export (`Exporter playback`) et le transport (`⏪ -5s`,
+  `▶ Lecture`, `⏸ Pause`, `⏹ Stop`, `⏩ +5s`).
+
+3. `lancer_stems.bat` — Lancement de l'interface
+----------------------------------------------
+- Se place dans le dossier du script et lance l'interface graphique.
+- Conseil version Python : preferer Python 3.11 ou 3.12 (ex. `py -3.12
+  gui_stems.py` si tu as plusieurs versions installees, verifiables via
+  `py -0p`) plutot que Python 3.15, ou certains paquets peuvent tenter une
+  compilation locale echouant sur `sphn` / `cargo` / `link.exe`.
+- Si un paquet manque (comme `soundfile`), installer ou verifier via `pip`
+  et s'assurer qu'il n'y a pas d'erreur de syntaxe (`SyntaxError`) dans
+  `separate_stems.py`.
+
+4. `build_exe.bat` — Compilation en executable Windows (.exe)
+-------------------------------------------------------------
+- Installe `pyinstaller` si absent, nettoie `build` et
+  `dist\SeparateurStems`, compile `gui_stems.py` vers
+  `dist\SeparateurStems\SeparateurStems.exe`, copie `presets_profiles.json`
+  et propose de lancer l'executable.
+- Sous Windows, si `pip` tente de compiler un paquet natif (Rust/C++), il
+  faut les "Build Tools for Visual Studio" avec l'option C++ (`link.exe`).
+
+5. Plusieurs guitares dans un morceau
+------------------------------------
+- Demucs ne separe pas deux guitares en deux stems distincts : il les
+  regroupe generalement ensemble dans `guitar` (et parfois une partie avec
+  effets ou accords dans `other`).
+- Le curseur `guitar` agit donc sur l'ensemble de la piste `guitar` (par
+  exemple 15 % en repere). Si une guitare se retrouve dans `other`, baisser
+  `other` affectera aussi les autres elements classes dans `other`.
+
+6. `presets_profiles.json` — Profils et presets
+---------------------------------------------
+- Stocke les profils (`default`, etc.) et presets (`repere_guitare`,
+  `repere_basse`, `sans_voix`, etc.) au format JSON.
+
+7. Notices explicatives (`.txt`)
+--------------------------------
+- `explication_separate_stems_fr.txt` & `explanation_separate_stems_en.txt` :
+  detail du script CLI `separate_stems.py`.
+- `explication_gui_fr.txt` & `explanation_gui_en.txt` : detail de l'interface
+  `gui_stems.py`.
+- `explication_tous_les_fichiers.txt` : vue d'ensemble mise a jour du projet.

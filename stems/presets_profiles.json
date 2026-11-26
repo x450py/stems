@@ -1,0 +1,22 @@
+{
+  "default": {
+    "repere_guitare": {
+      "description": "Guitare a 15 % en repere, voix coupee",
+      "tag": "repere_guitare",
+      "format": "mp3",
+      "stem_volumes": {"guitar": 15.0, "vocals": 0.0}
+    },
+    "repere_basse": {
+      "description": "Basse a 12 % en repere, voix coupee",
+      "tag": "repere_basse",
+      "format": "mp3",
+      "stem_volumes": {"bass": 12.0, "vocals": 0.0}
+    },
+    "sans_voix": {
+      "description": "Instrumental sans voix (voix a 0 %)",
+      "tag": "instrumental",
+      "format": "mp3",
+      "stem_volumes": {"vocals": 0.0}
+    }
+  }
+}

@@ -1,0 +1,58 @@
+EXPLICATION DU FONCTIONNEMENT DE L'INTERFACE GRAPHIQUE (gui_stems.py)
+==========================================================================
+
+1. VUE D'ENSEMBLE
+----------------
+`gui_stems.py` fournit une interface graphique de bureau basée sur Tkinter
+(`StemsApp`) qui s'appuie sur `separate_stems.py` pour :
+- choisir un fichier audio ou un dossier source ;
+- sélectionner le modèle Demucs, le matériel (`auto`, `cuda`, `cpu`), le format
+  d'export (`mp3`, `wav24`, `wav32`) et le mot ajouté au nom (`<origine>_<mot>`) ;
+- définir une découpe temporelle (`Début`, `Fin`, `Ou durée`) ;
+- ajuster le volume de chaque piste (`vocals`, `drums`, `bass`, `guitar`,
+  `piano`, `other`) de 0 % à 100 % ;
+- charger ou enregistrer des profils et presets dans `presets_profiles.json` ;
+- pré-écouter, exporter le playback et suivre les messages dans le journal.
+
+2. VERSION PYTHON RECOMMANDÉE ET PRÉREQUIS WINDOWS
+--------------------------------------------------
+- Utiliser de préférence **Python 3.11 ou Python 3.12** (plutôt que Python
+  3.15). Si plusieurs versions sont installées sur le PC (vérifiables avec
+  `py -0p`), lancer avec `py -3.12 gui_stems.py` (ou `py -3.11 gui_stems.py`)
+  et adapter `lancer_stems.bat` en conséquence.
+- Sur Python 3.11/3.12, les dépendances (`numpy`, `soundfile`, `sounddevice`,
+  `torch`, `demucs`) disposent de paquets précompilés, ce qui évite les
+  erreurs de compilation locale (`sphn`, `cargo`, `linker 'link.exe' not found`).
+- Si un module est compilé localement sous Windows, installer les "Build Tools
+  for Visual Studio" avec l'option **Développement Desktop en C++**.
+
+3. DÉCOUPE ET SÉPARATION
+------------------------
+- Les champs `Début`, `Fin` et `Ou durée` acceptent les secondes ou `mm:ss` /
+  `hh:mm:ss`.
+- `Lancer séparation` exécute `ensure_environment()` et `run_separation()` dans
+  un thread d'arrière-plan pour garder l'interface réactive.
+
+4. VOLUMES EN POURCENTAGE, PLUSIEURS GUITARES ET PRÉSETS
+--------------------------------------------------------
+- Chaque piste possède un curseur (`0.0` à `100.0 %`), un affichage de
+  pourcentage et des raccourcis (`Repère 15 %`, `Muet 0 %`, `100 %`).
+- **Plusieurs guitares dans un morceau :** Demucs ne sépare pas deux guitares
+  en deux pistes distinctes. Il les regroupe ensemble dans `guitar` (et
+  parfois une partie avec effets ou accords dans `other`). Le curseur
+  `guitar` agit donc simultanément sur toutes les guitares réunies dans cette
+  piste ; ajuster `other` avec prudence car d'autres instruments du mix s'y
+  trouvent souvent.
+- Les listes `Profil` et `Preset` permettent de charger un preset existant ou
+  d'en sauvegarder un nouveau via `Nouveau nom` + `Sauvegarder dans profil`.
+
+5. TRANSPORT AUDIO ET EXPORT
+----------------------------
+- La barre de transport propose :
+  * `⏪ -5s` : recule de 5 secondes ;
+  * `▶ Lecture` : démarre ou reprend la lecture à la position courante ;
+  * `⏸ Pause` : met en pause en conservant la position exacte ;
+  * `⏹ Stop` : arrête la lecture et revient au début de pré-écoute ;
+  * `⏩ +5s` : avance de 5 secondes.
+- `Exporter playback` génère le mixage final sous `<origine>_<mot>.mp3` (ou
+  `.wav`).
